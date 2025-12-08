@@ -1,67 +1,61 @@
+import React from "react";
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
-import Banner1 from '../assets/Home/scroll1.png';
-import Banner2 from '../assets/Home/scroll1.png';
-import Banner3 from '../assets/Home/scroll1.png';
-import Banner4 from '../assets/Home/scroll1.png';
-import Banner5 from '../assets/Home/scroll1.png';
-import { useEffect } from "react";
-
+import img1 from '../assets/Home/scroll1.png';
+import img2 from '../assets/Home/scroll1.png';
+import img3 from '../assets/Home/scroll1.png';
+import img4 from '../assets/Home/scroll1.png';
+import img5 from '../assets/Home/scroll1.png';
+import img6 from '../assets/Home/scroll1.png';
+import img7 from '../assets/Home/scroll1.png';
+import img8 from '../assets/Home/scroll1.png';
 
 export default function HomeScroller() {
-  let timer;
-  const [sliderRef, slider] = useKeenSlider({
+  const [sliderRef] = useKeenSlider({
     loop: true,
-    mode: "free-snap",
-    slides: { perView: 4, spacing: 20 },
+    renderMode: "performance",
+    drag: false,
+    slides: {
+      perView: 2.5,
+      spacing: 10,
+    },
     breakpoints: {
-      "(max-width: 768px)": {
-        slides: { perView: 2, spacing: 12 },
-      },
-      "(min-width: 1024px)": {
-        slides: { perView: 4, spacing: 20 },
-      },
+      "(min-width: 640px)": { slides: { perView: 3.5, spacing: 10 } },
+      "(min-width: 768px)": { slides: { perView: 4.5, spacing: 12 } },
+      "(min-width: 1024px)": { slides: { perView: 6.5, spacing: 15 } },
+    },
+    created(slider) {
+      const autoMove = () => {
+        slider.moveToIdx(slider.track.details.abs + 1, true, {
+          duration: 2500,
+          easing: (t) => t,
+        });
+      };
+      slider.on("animationEnded", autoMove);
+      autoMove();
     },
   });
 
-  // Auto-scroll animation
-  useEffect(() => {
-    if (!slider) return;
-    let scroll = 0;
-
-    const animate = () => {
-      scroll += 0.5; // Adjust speed here
-      slider.current.scrollToOffset(scroll);
-      timer = requestAnimationFrame(animate);
-    };
-    animate();
-
-    return () => cancelAnimationFrame(timer);
-  }, [slider]);
-
-  const images = [Banner1, Banner2, Banner3, Banner4, Banner5];
+  const images = [img1, img2, img3, img4, img5, img6, img7, img8];
 
   return (
-    <section className="py-16 bg-gray-100">
-      <div ref={sliderRef} className="keen-slider">
-        {images.map((img, idx) => (
+    <div className="w-full overflow-hidden py-6">
+      <div ref={sliderRef} className="keen-slider pr-6">
+        {images.map((src, index) => (
           <div
-            key={idx}
-            className="keen-slider__slide flex items-center justify-center"
+            key={index}
+            className={`keen-slider__slide flex justify-center items-center ${
+              index % 2 === 0 ? "-mt-4 sm:-mt-6" : "mt-4 sm:mt-6"
+            }`}
           >
             <img
-              src={img}
-              alt={`banner-${idx}`}
-              className={`
-                w-48 h-32 sm:w-56 sm:h-36 md:w-52 md:h-40 object-cover rounded-xl shadow-lg 
-                transition-transform duration-500
-                ${idx % 2 === 0 ? "translate-y-0" : "-translate-y-4"}
-                hover:scale-105 hover:shadow-2xl
-              `}
+              src={src}
+              alt="scroll-img"
+              className="w-24 sm:w-28 md:w-32 h-24 sm:h-28 md:h-32 object-cover border-2 rounded-xl shadow-lg transition-all duration-300 hover:rotate-3 hover:border-pink-500"
             />
           </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
